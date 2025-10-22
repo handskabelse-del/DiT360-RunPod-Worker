@@ -1,0 +1,25 @@
+# Dockerfile for Standalone DiT360 Execution on RunPod
+FROM runpod/base:0.8.0-cuda12.1.0-ubuntu22.04
+
+# Set up the environment
+ENV DEBIAN_FRONTEND=noninteractive
+ENV FLUX="black-forest-labs/FLUX.1-dev"
+ENV PYTHONUNBUFFERED 1
+
+# Install system dependencies (needed for compilation)
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    git \
+    build-essential \
+    python3-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+# Set up the working directory and copy files
+WORKDIR \DiT360_RunPod_Standalone
+COPY . \DiT360_RunPod_Standalone
+
+# Install Python dependencies (including DeepSpeed, which will now compile correctly)
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Make the inference script executable
+ENTRYPOINT ["/usr/bin/python3", "inference.py"]
